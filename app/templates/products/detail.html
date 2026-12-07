@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import product_card with context %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('products.list_products') }}">Marketplace</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('products.list_products', category=product.category.slug) }}">{{ product.category.name }}</a></li>
+    <li class="breadcrumb-item active text-truncate" style="max-width: 260px">{{ product.name }}</li>
+  </ol></nav>
+
+  {% if not product.is_active %}
+  <div class="alert alert-secondary"><i class="fa-solid fa-ban me-2"></i>This listing has been removed and is not visible to other students.</div>
+  {% endif %}
+
+  <div class="row g-5">
+    <div class="col-lg-6 fade-up">
+      <div class="detail-image"><img src="{{ url_for('static', filename=product.image_url) }}" alt="{{ product.name }}"></div>
+    </div>
+    <div class="col-lg-6 fade-up">
+      <div class="d-flex gap-2 mb-2">
+        <span class="badge bg-light text-dark border"><i class="fa-solid {{ product.category.icon }} me-1"></i>{{ product.category.name }}</span>
+        <span class="badge text-bg-primary">{{ product.condition }}</span>
+        {% if product.is_featured %}<span class="badge badge-featured"><i class="fa-solid fa-star me-1"></i>Featured</span>{% endif %}
+      </div>
+      <h1 class="h2 mb-2">{{ product.name }}</h1>
+      <div class="detail-price mb-3">{{ product.price|money }} <small class="fs-5 text-muted">{{ currency }}</small></div>
+
+      {% if product.in_stock %}
+        <p class="text-success fw-semibold mb-3"><i class="fa-solid fa-circle-check me-1"></i>In stock — {{ product.quantity }} available</p>
+      {% else %}
+        <p class="text-danger fw-semibold mb-3"><i class="fa-solid fa-circle-xmark me-1"></i>Sold out</p>
+      {% endif %}
+
+      {% if current_user and current_user.id == product.seller_id %}
+        <div class="alert alert-info py-2"><i class="fa-solid fa-circle-info me-2"></i>This is your listing.</div>
+        {% if product.is_active %}
+        <div class="d-flex gap-2 mb-4">
+          <a class="btn btn-primary" href="{{ url_for('products.edit', product_id=product.id) }}"><i class="fa-solid fa-pen me-2"></i>Edit listing</a>
+          <form action="{{ url_for('products.delete', product_id=product.id) }}" method="post" data-confirm="Delete this listing? It will be removed from the marketplace.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-danger" type="submit"><i class="fa-solid fa-trash me-2"></i>Delete</button>
+          </form>
+        </div>
+        {% endif %}
+      {% elif product.in_stock %}
+        <form action="{{ url_for('cart.add', product_id=product.id) }}" method="post" class="d-flex flex-wrap gap-2 align-items-end mb-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div>
+            <label class="form-label small mb-1" for="quantity">Quantity</label>
+            <input class="form-control qty-input" type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.quantity }}">
+          </div>
+          <button class="btn btn-gold btn-lg" type="submit"><i class="fa-solid fa-cart-plus me-2"></i>Add to cart</button>
+          <button class="btn btn-primary btn-lg" type="submit" name="buy_now" value="1">Buy now</button>
+        </form>
+      {% endif %}
+
+      <h5 class="mt-2">Description</h5>
+      <p class="text-muted" style="white-space: pre-line">{{ product.description }}</p>
+
+      <ul class="spec-list mb-4">
+        <li><span>Condition</span><span>{{ product.condition }}</span></li>
+        <li><span>Category</span><span>{{ product.category.name }}</span></li>
+        <li><span>Listed on</span><span>{{ product.created_at|date }}</span></li>
+        <li><span>Payment</span><span>Cash on delivery / campus meet-up</span></li>
+      </ul>
+
+      <div class="seller-card">
+        <span class="avatar avatar-lg" style="width:54px;height:54px;font-size:1.1rem">{{ product.seller.initials }}</span>
+        <div>
+          <div class="small text-muted">Sold by</div>
+          <div class="fw-bold">{{ product.seller.full_name }}</div>
+          <div class="small text-muted"><i class="fa-solid fa-building-columns me-1"></i>{{ product.seller.university or "University student" }} · member since {{ product.seller.created_at|date("%b %Y") }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if related %}
+  <section class="pt-5 mt-3">
+    <div class="section-title"><div><span class="eyebrow">You may also need</span><h2>More in {{ product.category.name }}</h2></div></div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+      {% for p in related %}<div class="col">{{ product_card(p) }}</div>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Manage products{% endblock %}
+{% block admin_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div><span class="eyebrow">Listings</span><h1 class="h3 mb-0">Manage products</h1></div>
+  <form class="d-flex gap-2">
+    <select class="form-select" name="status" data-autosubmit style="width:150px">
+      {% for val, label in [("active", "Active"), ("removed", "Removed"), ("all", "All")] %}<option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Search products"><button class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+  </form>
+</div>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Product</th><th>Seller</th><th>Category</th><th>Price</th><th>Stock</th><th>Listed</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+  <tr class="{% if not p.is_active %}opacity-50{% endif %}">
+    <td><div class="d-flex gap-2 align-items-center"><img class="mini-thumb" src="{{ url_for('static', filename=p.image_url) }}" alt=""><div><a class="fw-semibold text-dark" href="{{ url_for('products.detail', product_id=p.id) }}">{{ p.name }}</a>{% if p.is_featured %} <i class="fa-solid fa-star text-gold" title="Featured"></i>{% endif %}<div class="small text-muted">{{ p.condition }}</div></div></div></td>
+    <td class="small">{{ p.seller.full_name }}</td>
+    <td class="small">{{ p.category.name }}</td>
+    <td class="fw-semibold">{{ p.price|money }}</td>
+    <td>{{ p.quantity }}</td>
+    <td class="small">{{ p.created_at|date }}</td>
+    <td class="text-end text-nowrap">
+      {% if p.is_active %}
+      <form class="d-inline" action="{{ url_for('admin.feature_product', product_id=p.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-light" type="submit" title="{{ 'Unfeature' if p.is_featured else 'Feature' }}"><i class="fa-{{ 'solid' if p.is_featured else 'regular' }} fa-star text-gold"></i></button>
+      </form>
+      <a class="btn btn-sm btn-light" href="{{ url_for('products.edit', product_id=p.id) }}" title="Edit"><i class="fa-solid fa-pen"></i></a>
+      {% endif %}
+      <form class="d-inline" action="{{ url_for('admin.remove_product', product_id=p.id) }}" method="post" {% if p.is_active %}data-confirm="Remove this listing from the marketplace?"{% endif %}>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if p.is_active %}<button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa-solid fa-ban me-1"></i>Remove</button>
+        {% else %}<button class="btn btn-sm btn-outline-success" type="submit"><i class="fa-solid fa-rotate-left me-1"></i>Restore</button>{% endif %}
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="empty-state">No products found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% macro product_card(p) -%}
+<div class="card product-card fade-up">
+  <a class="thumb" href="{{ url_for('products.detail', product_id=p.id) }}">
+    <img src="{{ url_for('static', filename=p.image_url) }}" alt="{{ p.name }}">
+    <div class="badges">
+      {% if p.is_featured %}<span class="badge badge-featured"><i class="fa-solid fa-star me-1"></i>Featured</span>{% endif %}
+      <span class="badge badge-cond">{{ p.condition }}</span>
+    </div>
+    {% if not p.in_stock %}<div class="sold-out">SOLD OUT</div>{% endif %}
+  </a>
+  <div class="card-body">
+    <span class="cat"><i class="fa-solid {{ p.category.icon }} me-1"></i>{{ p.category.name }}</span>
+    <a class="title" href="{{ url_for('products.detail', product_id=p.id) }}">{{ p.name }}</a>
+    <div class="mt-auto d-flex justify-content-between align-items-end">
+      <div>
+        <div class="price">{{ p.price|money }} <small>{{ currency }}</small></div>
+        <div class="seller-line"><i class="fa-solid fa-user-graduate me-1"></i>{{ p.seller.full_name }}</div>
+      </div>
+      {% if p.in_stock and (not current_user or current_user.id != p.seller_id) %}
+      <form action="{{ url_for('cart.add', product_id=p.id) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-gold btn-sm" type="submit" title="Add to cart" aria-label="Add to cart"><i class="fa-solid fa-cart-plus"></i></button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro status_badge(order) -%}
+<span class="badge text-bg-{{ order.status_color }}">{{ order.status }}</span>
+{%- endmacro %}
+
+{% macro page_header(title, subtitle=None, crumbs=[]) -%}
+<section class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb mb-2 small">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+      {% for label, link in crumbs %}
+        {% if link %}<li class="breadcrumb-item"><a href="{{ link }}">{{ label }}</a></li>
+        {% else %}<li class="breadcrumb-item active">{{ label }}</li>{% endif %}
+      {% endfor %}
+    </ol></nav>
+    <h1>{{ title }}</h1>
+    {% if subtitle %}<p class="mb-0 mt-1">{{ subtitle }}</p>{% endif %}
+  </div>
+</section>
+{%- endmacro %}

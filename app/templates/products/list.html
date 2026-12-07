@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import product_card, page_header with context %}
+{% block title %}Marketplace{% endblock %}
+{% block content %}
+{{ page_header(category.name if category else "Marketplace",
+               (category.description if category else "Browse supplies listed by students across campus."),
+               [("Marketplace", url_for('products.list_products') if category else None)] + ([(category.name, None)] if category else [])) }}
+<div class="container py-4">
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <div class="card filter-card p-3">
+        <form method="get" action="{{ url_for('products.list_products') }}">
+          {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+          <input type="hidden" name="sort" value="{{ sort }}">
+          <h6 class="mb-2">Categories</h6>
+          <a class="filter-cat {% if not category %}active{% endif %}" href="{{ url_for('products.list_products', q=q or None, sort=sort) }}">All categories</a>
+          {% for c in nav_categories %}
+          <a class="filter-cat {% if category and category.id == c.id %}active{% endif %}" href="{{ url_for('products.list_products', category=c.slug, q=q or None, sort=sort) }}">
+            <span><i class="fa-solid {{ c.icon }} me-2 text-muted"></i>{{ c.name }}</span><span class="small text-muted">{{ c.active_product_count }}</span>
+          </a>
+          {% endfor %}
+          {% if category %}<input type="hidden" name="category" value="{{ category.slug }}">{% endif %}
+          <hr>
+          <h6 class="mb-2">Price ({{ currency }})</h6>
+          <div class="d-flex gap-2 mb-3">
+            <input class="form-control form-control-sm" type="number" min="0" step="1" name="min_price" placeholder="Min" value="{{ min_price }}">
+            <input class="form-control form-control-sm" type="number" min="0" step="1" name="max_price" placeholder="Max" value="{{ max_price }}">
+          </div>
+          <h6 class="mb-2">Condition</h6>
+          <select class="form-select form-select-sm mb-3" name="condition">
+            <option value="">Any condition</option>
+            {% for c in conditions %}<option value="{{ c }}" {% if c == condition %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-primary w-100" type="submit"><i class="fa-solid fa-filter me-2"></i>Apply filters</button>
+          <a class="btn btn-light w-100 mt-2" href="{{ url_for('products.list_products') }}">Reset</a>
+        </form>
+      </div>
+    </aside>
+    <div class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="text-muted">
+          <strong class="text-dark">{{ total }}</strong> item{{ '' if total == 1 else 's' }} found
+          {% if q %} for “<strong class="text-dark">{{ q }}</strong>”{% endif %}
+        </div>
+        <form method="get" class="d-flex align-items-center gap-2">
+          {% for k, v in args.items() if k != 'sort' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+          <label class="small text-muted text-nowrap" for="sort">Sort by</label>
+          <select class="form-select form-select-sm" id="sort" name="sort" data-autosubmit>
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest arrivals</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
+          </select>
+        </form>
+      </div>
+      {% if products %}
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
+        {% for p in products %}<div class="col">{{ product_card(p) }}</div>{% endfor %}
+      </div>
+      {% if pages > 1 %}
+      <nav class="mt-4"><ul class="pagination justify-content-center">
+        {% for n in range(1, pages + 1) %}
+        <li class="page-item {% if n == page %}active{% endif %}"><a class="page-link" href="{{ url_for('products.list_products', page=n, **args) }}">{{ n }}</a></li>
+        {% endfor %}
+      </ul></nav>
+      {% endif %}
+      {% else %}
+      <div class="card empty-state">
+        <i class="fa-solid fa-box-open"></i>
+        <h5>No items match your search</h5>
+        <p>Try a different keyword or remove some filters.</p>
+        <div><a class="btn btn-primary" href="{{ url_for('products.list_products') }}">Clear filters</a></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

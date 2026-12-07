@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import page_header with context %}
+{% block title %}Your cart{% endblock %}
+{% block content %}
+{{ page_header("Shopping cart", "Review your items before checkout.", [("Cart", None)]) }}
+<div class="container py-4">
+  {% set items = cart.items %}
+  {% if items %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Item</th><th class="text-center">Price</th><th class="text-center" style="width:130px">Quantity</th><th class="text-end">Subtotal</th><th></th></tr></thead>
+            <tbody>
+              {% for item in items %}
+              {% set p = item.product %}
+              <tr>
+                <td>
+                  <div class="d-flex gap-3 align-items-center">
+                    <img class="cart-thumb" src="{{ url_for('static', filename=p.image_url) }}" alt="">
+                    <div>
+                      <a class="fw-semibold text-dark" href="{{ url_for('products.detail', product_id=p.id) }}">{{ p.name }}</a>
+                      <div class="small text-muted">{{ p.condition }} · sold by {{ p.seller.full_name }}</div>
+                      {% if not p.in_stock %}<span class="badge text-bg-danger">No longer available</span>
+                      {% elif item.quantity > p.quantity %}<span class="badge text-bg-warning">Only {{ p.quantity }} left</span>{% endif %}
+                    </div>
+                  </div>
+                </td>
+                <td class="text-center">{{ p.price|money }}</td>
+                <td class="text-center">
+                  <form action="{{ url_for('cart.update', item_id=item.id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input class="form-control form-control-sm text-center mx-auto" style="width:80px" type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ [p.quantity, 1]|max }}" data-autosubmit aria-label="Quantity">
+                  </form>
+                </td>
+                <td class="text-end fw-bold">{{ item.subtotal|money }} <small class="text-muted">{{ currency }}</small></td>
+                <td class="text-end">
+                  <form action="{{ url_for('cart.remove', item_id=item.id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-light text-danger" type="submit" title="Remove" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <a class="btn btn-light mt-3" href="{{ url_for('products.list_products') }}"><i class="fa-solid fa-arrow-left me-2"></i>Continue shopping</a>
+    </div>
+    <div class="col-lg-4">
+      <div class="card summary-card p-4">
+        <h5 class="mb-3">Order summary</h5>
+        <div class="summary-row"><span class="text-muted">Items ({{ cart.count }})</span><span>{{ cart.total|money }} {{ currency }}</span></div>
+        <div class="summary-row"><span class="text-muted">Delivery</span><span class="text-success fw-semibold">Free on campus</span></div>
+        <div class="summary-row summary-total"><span>Total</span><span>{{ cart.total|money }} {{ currency }}</span></div>
+        <a class="btn btn-gold btn-lg w-100 mt-3" href="{{ url_for('orders.checkout') }}">Proceed to checkout <i class="fa-solid fa-arrow-right ms-2"></i></a>
+        <p class="small text-muted text-center mt-3 mb-0"><i class="fa-solid fa-shield-halved me-1"></i>No online payment needed — pay on delivery.</p>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="card empty-state">
+    <i class="fa-solid fa-cart-shopping"></i>
+    <h5>Your cart is empty</h5>
+    <p>Find affordable supplies from students on your campus.</p>
+    <div><a class="btn btn-primary" href="{{ url_for('products.list_products') }}">Browse the marketplace</a></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

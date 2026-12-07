@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import product_card with context %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero py-5">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 fade-up">
+        <span class="badge rounded-pill bg-white bg-opacity-10 text-white border border-light border-opacity-25 px-3 py-2 mb-3"><i class="fa-solid fa-bolt text-gold me-1"></i> {{ stats.products }} items listed by students right now</span>
+        <h1 class="mb-3">Everything you need for university, <em>for less.</em></h1>
+        <p class="lead mb-4">Buy second-hand textbooks, calculators, lab coats and laptops from students on your campus — or turn last semester's supplies into cash.</p>
+        <form class="hero-search d-flex mb-4" action="{{ url_for('products.list_products') }}">
+          <span class="d-flex align-items-center ps-3 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <input class="form-control" name="q" placeholder="What do you need this semester?" aria-label="Search">
+          <button class="btn btn-primary px-4" type="submit">Search</button>
+        </form>
+        <div class="d-flex gap-4 flex-wrap">
+          <div class="hero-stat"><strong>{{ stats.products }}</strong><span>Active listings</span></div>
+          <div class="hero-stat"><strong>{{ stats.students }}</strong><span>Student sellers</span></div>
+          <div class="hero-stat"><strong>{{ stats.categories }}</strong><span>Categories</span></div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-block">
+        <div class="hero-art">
+          {% for p in featured[:3] %}
+          <a class="hero-tile" href="{{ url_for('products.detail', product_id=p.id) }}">
+            <img src="{{ url_for('static', filename=p.image_url) }}" alt="{{ p.name }}">
+            <div class="t-name">{{ p.name }}</div>
+            <div class="t-price">{{ p.price|money }} {{ currency }}</div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="section-title">
+    <div><span class="eyebrow">Browse by subject</span><h2>Shop by category</h2></div>
+    <a href="{{ url_for('products.list_products') }}" class="fw-semibold">View all <i class="fa-solid fa-arrow-right ms-1"></i></a>
+  </div>
+  <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
+    {% for c in categories %}
+    <div class="col">
+      <a class="category-tile" href="{{ url_for('products.list_products', category=c.slug) }}">
+        <i class="fa-solid {{ c.icon }}"></i>
+        <strong>{{ c.name }}</strong>
+        <small>{{ c.active_product_count }} items</small>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if featured %}
+<section class="container pb-5">
+  <div class="section-title">
+    <div><span class="eyebrow">Hand-picked</span><h2>Featured products</h2></div>
+    <a href="{{ url_for('products.list_products') }}" class="fw-semibold">See more <i class="fa-solid fa-arrow-right ms-1"></i></a>
+  </div>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    {% for p in featured %}<div class="col">{{ product_card(p) }}</div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="bg-white border-top border-bottom py-5">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-md-4"><div class="px-lg-4"><div class="category-tile border-0 p-0 mb-2" style="background:none"><i class="fa-solid fa-piggy-bank"></i></div><h5>Save up to 70%</h5><p class="text-muted mb-0">Second-hand textbooks and equipment at student-friendly prices.</p></div></div>
+      <div class="col-md-4"><div class="px-lg-4"><div class="category-tile border-0 p-0 mb-2" style="background:none"><i class="fa-solid fa-user-shield"></i></div><h5>Students only</h5><p class="text-muted mb-0">Every seller is a registered student, so you trade with your own community.</p></div></div>
+      <div class="col-md-4"><div class="px-lg-4"><div class="category-tile border-0 p-0 mb-2" style="background:none"><i class="fa-solid fa-truck-fast"></i></div><h5>Cash on delivery</h5><p class="text-muted mb-0">No cards needed — pay when you receive the item or meet on campus.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="section-title">
+    <div><span class="eyebrow">Just listed</span><h2>Recently added</h2></div>
+    <a href="{{ url_for('products.list_products', sort='newest') }}" class="fw-semibold">Newest arrivals <i class="fa-solid fa-arrow-right ms-1"></i></a>
+  </div>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    {% for p in recent %}<div class="col">{{ product_card(p) }}</div>{% endfor %}
+  </div>
+</section>
+
+<section class="container pb-4">
+  <div class="card bg-navy text-white p-4 p-lg-5 border-0" style="background: linear-gradient(120deg, #13294b, #1d3a66) !important">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-8">
+        <h2 class="text-white mb-2">Finished a course? Sell your supplies in 2 minutes.</h2>
+        <p class="mb-0" style="color:#c9d4e6">Add a photo, set your price and reach thousands of students who need exactly what you have.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="{{ url_for('products.create') }}" class="btn btn-gold btn-lg"><i class="fa-solid fa-plus me-2"></i>Start selling</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

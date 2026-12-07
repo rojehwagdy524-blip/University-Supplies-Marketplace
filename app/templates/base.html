@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}UniMarket{% endblock %} · University Supplies Marketplace</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="topbar py-1 d-none d-md-block">
+    <div class="container d-flex justify-content-between">
+      <span><i class="fa-solid fa-graduation-cap me-1 text-gold"></i> Buy &amp; sell university supplies with fellow students</span>
+      <span><i class="fa-solid fa-hand-holding-dollar me-1 text-gold"></i> Cash on delivery · Campus meet-ups</span>
+    </div>
+  </div>
+  <nav class="navbar navbar-expand-lg site-nav sticky-top py-2">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('main.index') }}">
+        <span class="brand-mark"><i class="fa-solid fa-graduation-cap"></i></span>UniMarket
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-lg-3 ms-lg-3">
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}">Home</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'products.list_products' %}active{% endif %}" href="{{ url_for('products.list_products') }}">Marketplace</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Categories</a>
+            <ul class="dropdown-menu">
+              {% for c in nav_categories %}
+              <li><a class="dropdown-item" href="{{ url_for('products.list_products', category=c.slug) }}"><i class="fa-solid {{ c.icon }} me-2 text-muted"></i>{{ c.name }}</a></li>
+              {% endfor %}
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'products.create' %}active{% endif %}" href="{{ url_for('products.create') }}">Sell</a></li>
+        </ul>
+        <form class="d-flex nav-search me-lg-auto" action="{{ url_for('products.list_products') }}" role="search">
+          <input class="form-control" type="search" name="q" placeholder="Search textbooks, calculators, lab coats…" value="{{ request.args.get('q', '') }}">
+          <button class="btn btn-primary" type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+        <ul class="navbar-nav align-items-lg-center gap-1">
+          {% if current_user %}
+          <li class="nav-item">
+            <a class="nav-link cart-link px-3" href="{{ url_for('cart.view') }}" aria-label="Cart">
+              <i class="fa-solid fa-cart-shopping fa-lg"></i>
+              {% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+            </a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+              <span class="avatar">{{ current_user.initials }}</span>
+              <span class="d-lg-none d-xl-inline">{{ current_user.full_name.split()[0] }}</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li class="px-3 py-2 small text-muted">Signed in as<br><strong class="text-dark">{{ current_user.email }}</strong></li>
+              <li><hr class="dropdown-divider"></li>
+              {% if current_user.is_admin %}
+              <li><a class="dropdown-item" href="{{ url_for('admin.index') }}"><i class="fa-solid fa-gauge-high me-2"></i>Admin dashboard</a></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="{{ url_for('dashboard.index') }}"><i class="fa-solid fa-table-columns me-2"></i>My dashboard</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('dashboard.index', tab='listings') }}"><i class="fa-solid fa-tags me-2"></i>My listings</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('dashboard.index', tab='orders') }}"><i class="fa-solid fa-box me-2"></i>My orders</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('dashboard.profile') }}"><i class="fa-solid fa-user-pen me-2"></i>Edit profile</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form action="{{ url_for('auth.logout') }}" method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="dropdown-item text-danger" type="submit"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Log in</a></li>
+          <li class="nav-item ms-lg-1"><a class="btn btn-gold" href="{{ url_for('auth.register') }}">Join free</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+      <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-exclamation{% elif category == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %} me-2"></i>{{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  {% block footer %}
+  <footer class="site-footer pt-5 pb-4 mt-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="brand-mark"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span class="fs-5 fw-bold text-white" style="font-family: Georgia, serif">UniMarket</span>
+          </div>
+          <p class="mb-0">The student-to-student marketplace for textbooks, lab gear, calculators, laptops and everything else you need for university.</p>
+        </div>
+        <div class="col-6 col-lg-2 offset-lg-2">
+          <h6>Shop</h6>
+          <ul class="list-unstyled">
+            {% for c in nav_categories[:5] %}<li class="mb-1"><a href="{{ url_for('products.list_products', category=c.slug) }}">{{ c.name }}</a></li>{% endfor %}
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6>Account</h6>
+          <ul class="list-unstyled">
+            <li class="mb-1"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+            <li class="mb-1"><a href="{{ url_for('products.create') }}">Sell an item</a></li>
+            <li class="mb-1"><a href="{{ url_for('cart.view') }}">Cart</a></li>
+            <li class="mb-1"><a href="{{ url_for('dashboard.index', tab='orders') }}">Orders</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-2">
+          <h6>How it works</h6>
+          <ul class="list-unstyled">
+            <li class="mb-1"><i class="fa-solid fa-magnifying-glass me-2 text-gold"></i>Find</li>
+            <li class="mb-1"><i class="fa-solid fa-cart-shopping me-2 text-gold"></i>Order</li>
+            <li class="mb-1"><i class="fa-solid fa-handshake me-2 text-gold"></i>Pay on delivery</li>
+          </ul>
+        </div>
+      </div>
+      <hr class="border-secondary opacity-25 my-4">
+      <div class="d-flex flex-wrap justify-content-between small">
+        <span>&copy; {{ 2026 }} University Supplies Marketplace — academic project.</span>
+        <span>Built with Flask, SQLAlchemy &amp; Bootstrap 5</span>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

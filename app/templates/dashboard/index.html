@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status_badge with context %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <div class="card p-4 text-center mb-3">
+        <span class="avatar avatar-lg mx-auto mb-2">{{ current_user.initials }}</span>
+        <h5 class="mb-0">{{ current_user.full_name }}</h5>
+        <div class="small text-muted">{{ current_user.email }}</div>
+        <span class="badge {{ 'text-bg-warning' if current_user.is_admin else 'text-bg-primary' }} mt-2 mx-auto">{{ current_user.role|capitalize }}</span>
+      </div>
+      <div class="card p-2 side-menu">
+        <div class="list-group">
+          {% for key, label, icon in [("overview", "Overview", "fa-house-user"), ("listings", "My listings", "fa-tags"), ("orders", "Order history", "fa-box"), ("purchased", "Purchased items", "fa-bag-shopping"), ("sales", "My sales", "fa-sack-dollar")] %}
+          <a class="list-group-item list-group-item-action {% if tab == key %}active{% endif %}" href="{{ url_for('dashboard.index', tab=key) }}"><i class="fa-solid {{ icon }} me-2"></i>{{ label }}</a>
+          {% endfor %}
+          <a class="list-group-item list-group-item-action" href="{{ url_for('dashboard.profile') }}"><i class="fa-solid fa-user-pen me-2"></i>Edit profile</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div><span class="eyebrow">Student dashboard</span><h1 class="h3 mb-0">Hello, {{ current_user.full_name.split()[0] }} 👋</h1></div>
+        <a class="btn btn-gold" href="{{ url_for('products.create') }}"><i class="fa-solid fa-plus me-2"></i>Sell an item</a>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="icon ic-navy"><i class="fa-solid fa-tags"></i></div><div><div class="value">{{ stats.listings }}</div><div class="label">Active listings</div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="icon ic-gold"><i class="fa-solid fa-box"></i></div><div><div class="value">{{ stats.orders }}</div><div class="label">Orders placed</div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="icon ic-red"><i class="fa-solid fa-receipt"></i></div><div><div class="value">{{ "{:,.0f}".format(stats.spent) }}</div><div class="label">Spent ({{ currency }})</div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="icon ic-green"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="value">{{ "{:,.0f}".format(stats.earned) }}</div><div class="label">Earned ({{ currency }})</div></div></div></div>
+      </div>
+
+      {% if tab == "overview" %}
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between"><h5>Personal information</h5><a href="{{ url_for('dashboard.profile') }}" class="small fw-semibold">Edit</a></div>
+            <ul class="spec-list">
+              <li><span>Full name</span><span>{{ current_user.full_name }}</span></li>
+              <li><span>Email</span><span>{{ current_user.email }}</span></li>
+              <li><span>Student ID</span><span>{{ current_user.student_id or "—" }}</span></li>
+              <li><span>University</span><span>{{ current_user.university or "—" }}</span></li>
+              <li><span>Phone</span><span>{{ current_user.phone or "—" }}</span></li>
+              <li><span>Member since</span><span>{{ current_user.created_at|date }}</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between"><h5>Recent orders</h5><a href="{{ url_for('dashboard.index', tab='orders') }}" class="small fw-semibold">View all</a></div>
+            {% for o in orders[:4] %}
+            <a href="{{ url_for('orders.detail', order_id=o.id) }}" class="d-flex justify-content-between align-items-center py-2 border-bottom text-dark">
+              <div><div class="fw-semibold">{{ o.number }}</div><div class="small text-muted">{{ o.created_at|date }} · {{ o.items|length }} item(s)</div></div>
+              <div class="text-end"><div class="fw-bold">{{ o.total_amount|money }}</div>{{ status_badge(o) }}</div>
+            </a>
+            {% else %}
+            <div class="empty-state py-4"><i class="fa-solid fa-box-open"></i><p class="mb-0">No orders yet.</p></div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      {% elif tab == "listings" %}
+      <div class="card">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center"><h5 class="mb-0">My listings</h5><span class="text-muted small">{{ listings|length }} active</span></div>
+        {% if listings %}
+        <div class="table-responsive"><table class="table mb-0">
+          <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+          {% for p in listings %}
+          <tr>
+            <td><div class="d-flex gap-2 align-items-center"><img class="mini-thumb" src="{{ url_for('static', filename=p.image_url) }}" alt=""><a class="fw-semibold text-dark" href="{{ url_for('products.detail', product_id=p.id) }}">{{ p.name }}</a></div></td>
+            <td class="small">{{ p.category.name }}</td>
+            <td class="fw-semibold">{{ p.price|money }}</td>
+            <td>{% if p.quantity %}<span class="badge text-bg-success">{{ p.quantity }} left</span>{% else %}<span class="badge text-bg-secondary">Sold out</span>{% endif %}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-light" href="{{ url_for('products.edit', product_id=p.id) }}" title="Edit"><i class="fa-solid fa-pen"></i></a>
+              <form class="d-inline" action="{{ url_for('products.delete', product_id=p.id) }}" method="post" data-confirm="Delete this listing?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-light text-danger" type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-tags"></i><h5>You haven't listed anything yet</h5><a class="btn btn-primary" href="{{ url_for('products.create') }}">Sell your first item</a></div>
+        {% endif %}
+      </div>
+
+      {% elif tab == "orders" %}
+      <div class="card">
+        <div class="p-3 border-bottom"><h5 class="mb-0">Order history</h5></div>
+        {% if orders %}
+        <div class="table-responsive"><table class="table mb-0">
+          <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for o in orders %}
+          <tr>
+            <td class="fw-semibold">{{ o.number }}</td>
+            <td class="small">{{ o.created_at|date }}</td>
+            <td class="small">{{ o.items|length }}</td>
+            <td class="fw-semibold">{{ o.total_amount|money }} {{ currency }}</td>
+            <td>{{ status_badge(o) }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('orders.detail', order_id=o.id) }}">Track</a></td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-box-open"></i><h5>No orders yet</h5><a class="btn btn-primary" href="{{ url_for('products.list_products') }}">Start shopping</a></div>
+        {% endif %}
+      </div>
+
+      {% elif tab == "purchased" %}
+      <div class="card">
+        <div class="p-3 border-bottom"><h5 class="mb-0">Purchased products</h5></div>
+        {% if purchased %}
+        <div class="table-responsive"><table class="table mb-0">
+          <thead><tr><th>Product</th><th>Qty</th><th>Price paid</th><th>Order</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for o, i in purchased %}
+          <tr>
+            <td><div class="d-flex gap-2 align-items-center">{% if i.product %}<img class="mini-thumb" src="{{ url_for('static', filename=i.product.image_url) }}" alt="">{% endif %}<span class="fw-semibold">{{ i.product_name }}</span></div></td>
+            <td>{{ i.quantity }}</td>
+            <td>{{ i.subtotal|money }} {{ currency }}</td>
+            <td><a href="{{ url_for('orders.detail', order_id=o.id) }}">{{ o.number }}</a></td>
+            <td>{{ status_badge(o) }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-bag-shopping"></i><h5>No purchases yet</h5></div>
+        {% endif %}
+      </div>
+
+      {% elif tab == "sales" %}
+      <div class="card">
+        <div class="p-3 border-bottom"><h5 class="mb-0">Items you sold</h5><div class="small text-muted">Contact the buyer to arrange delivery. Status is updated by the marketplace admin.</div></div>
+        {% if sales %}
+        <div class="table-responsive"><table class="table mb-0">
+          <thead><tr><th>Product</th><th>Qty</th><th>Amount</th><th>Buyer</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for i in sales %}
+          <tr>
+            <td class="fw-semibold">{{ i.product_name }}<div class="small text-muted">{{ i.order.number }} · {{ i.order.created_at|date }}</div></td>
+            <td>{{ i.quantity }}</td>
+            <td>{{ i.subtotal|money }} {{ currency }}</td>
+            <td class="small">{{ i.order.full_name }}<br><span class="text-muted">{{ i.order.phone }} · {{ i.order.city }}</span></td>
+            <td>{{ status_badge(i.order) }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-sack-dollar"></i><h5>No sales yet</h5></div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

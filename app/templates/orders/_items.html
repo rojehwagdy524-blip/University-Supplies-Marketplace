@@ -1,0 +1,24 @@
+<div class="table-responsive">
+  <table class="table mb-0">
+    <thead><tr><th>Item</th><th class="text-center">Unit price</th><th class="text-center">Qty</th><th class="text-end">Subtotal</th></tr></thead>
+    <tbody>
+      {% for item in order.items %}
+      <tr>
+        <td>
+          <div class="d-flex gap-3 align-items-center">
+            {% if item.product %}<img class="mini-thumb" src="{{ url_for('static', filename=item.product.image_url) }}" alt="">{% endif %}
+            <div>
+              <div class="fw-semibold">{{ item.product_name }}</div>
+              {% if item.product %}<div class="small text-muted">Seller: {{ item.product.seller.full_name }}</div>{% endif %}
+            </div>
+          </div>
+        </td>
+        <td class="text-center">{{ item.unit_price|money }}</td>
+        <td class="text-center">{{ item.quantity }}</td>
+        <td class="text-end fw-bold">{{ item.subtotal|money }}</td>
+      </tr>
+      {% endfor %}
+      <tr><td colspan="3" class="text-end fw-bold">Total</td><td class="text-end fw-bold fs-5 text-primary">{{ order.total_amount|money }} {{ currency }}</td></tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,58 @@
+{% extends "admin/base_admin.html" %}
+{% from "partials/macros.html" import status_badge with context %}
+{% block title %}Admin dashboard{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><span class="eyebrow">Overview</span><h1 class="h3 mb-0">Admin dashboard</h1></div>
+  <span class="text-muted small"><i class="fa-regular fa-calendar me-1"></i>{{ recent_orders[0].created_at|date if recent_orders else "" }}</span>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><a href="{{ url_for('admin.users') }}" class="card stat-card text-decoration-none"><div class="icon ic-navy"><i class="fa-solid fa-user-graduate"></i></div><div><div class="value">{{ stats.students }}</div><div class="label">Registered students</div></div></a></div>
+  <div class="col-sm-6 col-xl-3"><a href="{{ url_for('admin.products') }}" class="card stat-card text-decoration-none"><div class="icon ic-gold"><i class="fa-solid fa-boxes-stacked"></i></div><div><div class="value">{{ stats.products }}</div><div class="label">Active products</div></div></a></div>
+  <div class="col-sm-6 col-xl-3"><a href="{{ url_for('admin.orders') }}" class="card stat-card text-decoration-none"><div class="icon ic-red"><i class="fa-solid fa-receipt"></i></div><div><div class="value">{{ stats.orders }}</div><div class="label">Total orders ({{ stats.pending }} pending)</div></div></a></div>
+  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="icon ic-green"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="value">{{ "{:,.0f}".format(stats.revenue) }}</div><div class="label">Completed sales ({{ currency }})</div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="card">
+      <div class="p-3 border-bottom d-flex justify-content-between"><h5 class="mb-0">Recent orders</h5><a class="small fw-semibold" href="{{ url_for('admin.orders') }}">Manage orders</a></div>
+      <div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>Order</th><th>Buyer</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for o in recent_orders %}
+        <tr>
+          <td><a class="fw-semibold" href="{{ url_for('orders.detail', order_id=o.id) }}">{{ o.number }}</a></td>
+          <td>{{ o.buyer.full_name }}</td>
+          <td class="small">{{ o.created_at|date }}</td>
+          <td class="fw-semibold">{{ o.total_amount|money }}</td>
+          <td>{{ status_badge(o) }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card p-4 mb-4">
+      <h5 class="mb-3">Orders by status</h5>
+      {% set total = stats.orders or 1 %}
+      <div class="status-bar mb-3">
+        {% for s, c in by_status.items() %}<div class="bg-{{ {'Pending':'warning','Confirmed':'info','Completed':'success','Cancelled':'secondary'}[s] }}" style="width: {{ (c / total * 100)|round(1) }}%"></div>{% endfor %}
+      </div>
+      {% for s, c in by_status.items() %}
+      <div class="d-flex justify-content-between small py-1"><span><i class="fa-solid fa-circle me-2 text-{{ {'Pending':'warning','Confirmed':'info','Completed':'success','Cancelled':'secondary'}[s] }}"></i>{{ s }}</span><strong>{{ c }}</strong></div>
+      {% endfor %}
+    </div>
+    <div class="card p-4">
+      <h5 class="mb-3">Newest members</h5>
+      {% for u in recent_users %}
+      <div class="d-flex align-items-center gap-2 py-2 {% if not loop.last %}border-bottom{% endif %}">
+        <span class="avatar">{{ u.initials }}</span>
+        <div class="flex-grow-1"><div class="fw-semibold small">{{ u.full_name }}</div><div class="small text-muted">{{ u.university or u.email }}</div></div>
+        <span class="badge {{ 'text-bg-warning' if u.is_admin else 'text-bg-light border' }}">{{ u.role }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

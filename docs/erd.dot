@@ -1,0 +1,75 @@
+digraph ERD {
+  graph [rankdir=LR, splines=spline, nodesep=0.6, ranksep=1.1, bgcolor="white", fontname="Helvetica", pad=0.3];
+  node [shape=plain, fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10, color="#13294b", arrowsize=0.8];
+  users [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#13294b">
+    <tr><td bgcolor="#13294b" colspan="2"><font color="white"><b>USERS</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INTEGER</td></tr>
+    <tr><td></td><td align="left">full_name VARCHAR(100)</td></tr>
+    <tr><td><b>UQ</b></td><td align="left">email VARCHAR(120)</td></tr>
+    <tr><td></td><td align="left">password_hash VARCHAR(256)</td></tr>
+    <tr><td><b>UQ</b></td><td align="left">student_id VARCHAR(30)</td></tr>
+    <tr><td></td><td align="left">university, phone</td></tr>
+    <tr><td></td><td align="left">role ('student' | 'admin')</td></tr>
+    <tr><td></td><td align="left">is_active BOOLEAN</td></tr>
+    <tr><td></td><td align="left">created_at, updated_at DATETIME</td></tr></table>>];
+  categories [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#13294b">
+    <tr><td bgcolor="#13294b" colspan="2"><font color="white"><b>CATEGORIES</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INTEGER</td></tr>
+    <tr><td><b>UQ</b></td><td align="left">name VARCHAR(60)</td></tr>
+    <tr><td><b>UQ</b></td><td align="left">slug VARCHAR(60)</td></tr>
+    <tr><td></td><td align="left">icon, description</td></tr>
+    <tr><td></td><td align="left">created_at DATETIME</td></tr></table>>];
+  products [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#13294b">
+    <tr><td bgcolor="#f2a900" colspan="2"><font color="#13294b"><b>PRODUCTS</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INTEGER</td></tr>
+    <tr><td></td><td align="left">name VARCHAR(120)</td></tr>
+    <tr><td></td><td align="left">description TEXT</td></tr>
+    <tr><td></td><td align="left">price FLOAT (&gt;= 0)</td></tr>
+    <tr><td></td><td align="left">condition VARCHAR(20)</td></tr>
+    <tr><td></td><td align="left">quantity INTEGER (&gt;= 0)</td></tr>
+    <tr><td></td><td align="left">image VARCHAR(255)</td></tr>
+    <tr><td></td><td align="left">is_featured, is_active BOOLEAN</td></tr>
+    <tr><td><b>FK</b></td><td align="left">seller_id → users.id</td></tr>
+    <tr><td><b>FK</b></td><td align="left">category_id → categories.id</td></tr>
+    <tr><td></td><td align="left">created_at, updated_at DATETIME</td></tr></table>>];
+  carts [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#13294b">
+    <tr><td bgcolor="#13294b" colspan="2"><font color="white"><b>CART</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INTEGER</td></tr>
+    <tr><td><b>FK UQ</b></td><td align="left">user_id → users.id</td></tr>
+    <tr><td></td><td align="left">created_at, updated_at DATETIME</td></tr></table>>];
+  cart_items [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#13294b">
+    <tr><td bgcolor="#13294b" colspan="2"><font color="white"><b>CART_ITEMS</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INTEGER</td></tr>
+    <tr><td><b>FK</b></td><td align="left">cart_id → carts.id</td></tr>
+    <tr><td><b>FK</b></td><td align="left">product_id → products.id</td></tr>
+    <tr><td></td><td align="left">quantity INTEGER (&gt; 0)</td></tr>
+    <tr><td></td><td align="left">added_at DATETIME</td></tr>
+    <tr><td><b>UQ</b></td><td align="left">(cart_id, product_id)</td></tr></table>>];
+  orders [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#13294b">
+    <tr><td bgcolor="#f2a900" colspan="2"><font color="#13294b"><b>ORDERS</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INTEGER</td></tr>
+    <tr><td><b>FK</b></td><td align="left">buyer_id → users.id</td></tr>
+    <tr><td></td><td align="left">full_name, phone, address, city</td></tr>
+    <tr><td></td><td align="left">notes VARCHAR(500)</td></tr>
+    <tr><td></td><td align="left">payment_method VARCHAR(40)</td></tr>
+    <tr><td></td><td align="left">total_amount FLOAT</td></tr>
+    <tr><td></td><td align="left">status (Pending|Confirmed|Completed|Cancelled)</td></tr>
+    <tr><td></td><td align="left">created_at, updated_at DATETIME</td></tr></table>>];
+  order_items [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#13294b">
+    <tr><td bgcolor="#13294b" colspan="2"><font color="white"><b>ORDER_ITEMS</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INTEGER</td></tr>
+    <tr><td><b>FK</b></td><td align="left">order_id → orders.id</td></tr>
+    <tr><td><b>FK</b></td><td align="left">product_id → products.id</td></tr>
+    <tr><td></td><td align="left">product_name (snapshot)</td></tr>
+    <tr><td></td><td align="left">unit_price (snapshot)</td></tr>
+    <tr><td></td><td align="left">quantity INTEGER (&gt; 0)</td></tr></table>>];
+  users -> products [label="sells  1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  categories -> products [label="contains  1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  users -> carts [label="owns  1 : 1", arrowhead=tee, arrowtail=tee, dir=both];
+  carts -> cart_items [label="holds  1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  products -> cart_items [label="1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  users -> orders [label="places  1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  orders -> order_items [label="contains  1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+  products -> order_items [label="1 : N", arrowhead=crow, arrowtail=tee, dir=both];
+}

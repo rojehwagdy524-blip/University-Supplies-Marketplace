@@ -1,0 +1,9 @@
+{% if order.status == "Cancelled" %}
+<div class="alert alert-secondary mb-0"><i class="fa-solid fa-ban me-2"></i>This order was cancelled.</div>
+{% else %}
+<div class="status-track">
+  {% for label, icon in [("Pending", "fa-clock"), ("Confirmed", "fa-thumbs-up"), ("Completed", "fa-box-open")] %}
+  <div class="step {% if loop.index <= order.status_step %}done{% endif %}"><div class="dot"><i class="fa-solid {{ icon }}"></i></div>{{ label }}</div>
+  {% endfor %}
+</div>
+{% endif %}

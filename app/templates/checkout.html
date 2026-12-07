@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import page_header with context %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+{{ page_header("Checkout", "Tell us where to deliver your order.", [("Cart", url_for('cart.view')), ("Checkout", None)]) }}
+<div class="container py-4">
+  <form method="post" class="row g-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-lg-7">
+      <div class="card p-4 mb-4">
+        <h5 class="mb-3"><i class="fa-solid fa-location-dot me-2 text-gold"></i>Delivery &amp; contact information</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="full_name">Full name</label>
+            <input class="form-control" id="full_name" name="full_name" value="{{ form.full_name }}" required maxlength="100">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="phone">Phone number</label>
+            <input class="form-control" id="phone" name="phone" value="{{ form.phone }}" required maxlength="20" placeholder="+20 10 0000 0000">
+          </div>
+          <div class="col-md-8">
+            <label class="form-label" for="address">Address or campus meeting point</label>
+            <input class="form-control" id="address" name="address" value="{{ form.address }}" required maxlength="255" placeholder="e.g. Faculty of Engineering, Building B, main gate">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="city">City</label>
+            <input class="form-control" id="city" name="city" value="{{ form.city }}" required maxlength="60">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="notes">Notes for the seller <span class="text-muted fw-normal">(optional)</span></label>
+            <textarea class="form-control" id="notes" name="notes" rows="2" maxlength="500" placeholder="Best time to meet, landmarks…">{{ form.notes }}</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="card p-4">
+        <h5 class="mb-3"><i class="fa-solid fa-wallet me-2 text-gold"></i>Payment method</h5>
+        <div class="d-grid gap-2">
+          {% for m in payment_methods %}
+          <label class="pay-option">
+            <input class="form-check-input mt-0" type="radio" name="payment_method" value="{{ m }}" {% if form.payment_method == m %}checked{% endif %}>
+            <i class="fa-solid {{ 'fa-money-bill-wave' if loop.first else 'fa-handshake' }} fa-lg text-muted"></i>
+            <span><strong>{{ m }}</strong><br><small class="text-muted">{{ "Pay in cash when your order arrives." if loop.first else "Meet the seller on campus and pay in person." }}</small></span>
+          </label>
+          {% endfor %}
+        </div>
+        <p class="small text-muted mt-3 mb-0"><i class="fa-solid fa-circle-info me-1"></i>This is an academic project: no real payment is processed.</p>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card summary-card p-4">
+        <h5 class="mb-3">Your order</h5>
+        {% for item in cart.items %}
+        <div class="d-flex gap-3 align-items-center mb-3">
+          <img class="cart-thumb" src="{{ url_for('static', filename=item.product.image_url) }}" alt="">
+          <div class="flex-grow-1">
+            <div class="fw-semibold small">{{ item.product.name }}</div>
+            <div class="small text-muted">Qty {{ item.quantity }} × {{ item.product.price|money }}</div>
+          </div>
+          <div class="fw-bold small text-nowrap">{{ item.subtotal|money }}</div>
+        </div>
+        {% endfor %}
+        <div class="summary-row border-top pt-3"><span class="text-muted">Subtotal</span><span>{{ cart.total|money }} {{ currency }}</span></div>
+        <div class="summary-row"><span class="text-muted">Delivery</span><span class="text-success fw-semibold">Free</span></div>
+        <div class="summary-row summary-total"><span>Total to pay</span><span>{{ cart.total|money }} {{ currency }}</span></div>
+        <button class="btn btn-gold btn-lg w-100 mt-3" type="submit"><i class="fa-solid fa-lock me-2"></i>Place order</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

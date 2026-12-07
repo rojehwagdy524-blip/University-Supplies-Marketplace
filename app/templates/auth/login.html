@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <div class="card auth-card fade-up">
+    <div class="row g-0">
+      <div class="col-lg-5 auth-side d-none d-lg-block">
+        <span class="brand-mark mb-4"><i class="fa-solid fa-graduation-cap"></i></span>
+        <h2 class="mb-3">Welcome back to UniMarket</h2>
+        <p style="color:#c9d4e6">Log in to manage your listings, track orders and check out your cart.</p>
+        <ul class="list-unstyled mt-4">
+          <li><i class="fa-solid fa-check"></i> Track every order status</li>
+          <li><i class="fa-solid fa-check"></i> Sell items in minutes</li>
+          <li><i class="fa-solid fa-check"></i> Pay cash on delivery</li>
+        </ul>
+      </div>
+      <div class="col-lg-7 p-4 p-md-5">
+        <h1 class="h3 mb-1">Log in</h1>
+        <p class="text-muted mb-4">New here? <a href="{{ url_for('auth.register') }}" class="fw-semibold">Create a student account</a></p>
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label" for="email">University email</label>
+            <input class="form-control" type="email" id="email" name="email" value="{{ email }}" required autofocus placeholder="you@university.edu">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password">Password</label>
+            <input class="form-control" type="password" id="password" name="password" required placeholder="••••••••">
+          </div>
+          <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1">
+            <label class="form-check-label" for="remember">Keep me signed in</label>
+          </div>
+          <button class="btn btn-primary w-100 py-2" type="submit"><i class="fa-solid fa-right-to-bracket me-2"></i>Log in</button>
+        </form>
+        <div class="demo-box mt-4">
+          <strong><i class="fa-solid fa-flask me-1"></i>Demo accounts</strong><br>
+          Student: <code>sara.ahmed@student.edu</code> / <code>Student@123</code><br>
+          Admin: <code>admin@unimarket.edu</code> / <code>Admin@123</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

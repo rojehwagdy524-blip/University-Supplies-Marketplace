@@ -1,0 +1,34 @@
+digraph Flow {
+  graph [rankdir=TB, nodesep=0.35, ranksep=0.35, fontname="Helvetica", bgcolor="white", pad=0.3];
+  node [fontname="Helvetica", fontsize=11, style="filled", fillcolor="#e8edf5", color="#13294b", shape=box, margin="0.18,0.08"];
+  edge [color="#13294b", fontname="Helvetica", fontsize=9, arrowsize=0.7];
+  start [label="Start: visitor opens UniMarket", shape=oval, fillcolor="#13294b", fontcolor="white"];
+  browse [label="Browse homepage / marketplace\n(search, category & price filters, sort)"];
+  acc [label="Has an account?", shape=diamond, fillcolor="#fff4d6", color="#f2a900"];
+  reg [label="Register\n(validate input, hash password)"];
+  login [label="Log in\n(check hashed password, start session)"];
+  ok [label="Credentials valid\n& account active?", shape=diamond, fillcolor="#fff4d6", color="#f2a900"];
+  role [label="Role?", shape=diamond, fillcolor="#fff4d6", color="#f2a900"];
+  admin [label="Admin dashboard: manage users, products,\ncategories; update order status"];
+  choice [label="Student: buy or sell?", shape=diamond, fillcolor="#fff4d6", color="#f2a900"];
+  sell [label="Sell: add product + image\n(validated, saved to DB)"];
+  manage [label="Edit / delete own listings\nin dashboard"];
+  detail [label="View product details"];
+  cart [label="Add to cart\n(stock & ownership checks)"];
+  cartv [label="Shopping cart: change quantity,\nremove items, total calculated"];
+  checkout [label="Checkout: delivery & contact info,\nCash on Delivery / Campus meet-up"];
+  valid [label="Form valid &\nitems in stock?", shape=diamond, fillcolor="#fff4d6", color="#f2a900"];
+  create [label="Create ORDER + ORDER_ITEMS,\nreduce stock, empty cart"];
+  conf [label="Order confirmation page\n(status = Pending)"];
+  track [label="Student tracks order in dashboard\n(may cancel while Pending)"];
+  upd [label="Admin: Pending → Confirmed → Completed\n(or Cancelled, stock restored)"];
+  end [label="Order completed", shape=oval, fillcolor="#13294b", fontcolor="white"];
+  start -> browse -> acc;
+  acc -> reg [label="No"]; acc -> login [label="Yes"];
+  reg -> role; login -> ok; ok -> login [label="No: show error"]; ok -> role [label="Yes"];
+  role -> admin [label="Admin"]; role -> choice [label="Student"];
+  choice -> sell [label="Sell"]; sell -> manage;
+  choice -> detail [label="Buy"]; detail -> cart -> cartv -> checkout -> valid;
+  valid -> checkout [label="No: show errors"]; valid -> create [label="Yes"];
+  create -> conf -> track -> upd -> end; admin -> upd [style=dashed];
+}

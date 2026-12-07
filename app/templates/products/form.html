@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import page_header with context %}
+{% block title %}{{ "Edit listing" if product else "Sell an item" }}{% endblock %}
+{% block content %}
+{% set editing = product is not none %}
+{% set v = form if form else ({} if not editing else {"name": product.name, "description": product.description, "price": product.price, "quantity": product.quantity, "condition": product.condition, "category_id": product.category_id}) %}
+{{ page_header("Edit your listing" if editing else "Sell an item",
+               "Update the details buyers see." if editing else "List your university supplies in a couple of minutes.",
+               [("My dashboard", url_for('dashboard.index')), ("Edit listing" if editing else "Sell", None)]) }}
+<div class="container py-4">
+  <form method="post" enctype="multipart/form-data" class="row g-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-lg-8">
+      <div class="card p-4">
+        <h5 class="mb-3">Item details</h5>
+        <div class="mb-3">
+          <label class="form-label" for="name">Product name</label>
+          <input class="form-control" id="name" name="name" value="{{ v.name or '' }}" required minlength="3" maxlength="120" placeholder="e.g. Calculus: Early Transcendentals, 8th Edition">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="description">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="6" required minlength="10" maxlength="3000" placeholder="Edition, what's included, any highlighting or wear, pickup location…">{{ v.description or '' }}</textarea>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="category_id">Category</label>
+            <select class="form-select" id="category_id" name="category_id" required>
+              <option value="">Choose a category…</option>
+              {% for c in categories %}<option value="{{ c.id }}" {% if v.category_id|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="condition">Condition</label>
+            <select class="form-select" id="condition" name="condition" required>
+              {% for c in conditions %}<option value="{{ c }}" {% if v.condition == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="price">Price ({{ currency }})</label>
+            <input class="form-control" type="number" id="price" name="price" min="1" max="500000" step="0.01" value="{{ v.price or '' }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="quantity">Quantity available</label>
+            <input class="form-control" type="number" id="quantity" name="quantity" min="1" max="100" value="{{ v.quantity or 1 }}" required>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card p-4">
+        <h5 class="mb-3">Photo</h5>
+        <img id="image-preview" class="w-100 rounded-3 mb-3 {% if not editing or not product.image %}d-none{% endif %}" style="aspect-ratio:4/3;object-fit:cover"
+             src="{{ url_for('static', filename=product.image_url) if editing else '' }}" alt="Preview">
+        <input class="form-control" type="file" id="image" name="image" accept=".png,.jpg,.jpeg,.gif,.webp">
+        <div class="form-text">PNG, JPG, GIF or WEBP, up to 3 MB.{% if editing %} Leave empty to keep the current photo.{% endif %}</div>
+        <hr>
+        <button class="btn btn-gold w-100 btn-lg" type="submit"><i class="fa-solid {{ 'fa-floppy-disk' if editing else 'fa-upload' }} me-2"></i>{{ "Save changes" if editing else "Publish listing" }}</button>
+        <a class="btn btn-light w-100 mt-2" href="{{ url_for('products.detail', product_id=product.id) if editing else url_for('dashboard.index') }}">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

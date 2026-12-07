@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <aside class="col-lg-2 admin-sidebar p-3">
+      <div class="text-uppercase small fw-bold mb-3 mt-2 px-2" style="color:#7f93b5; letter-spacing:.1em">Admin panel</div>
+      <nav class="nav flex-column">
+        {% for ep, label, icon in [("admin.index", "Dashboard", "fa-gauge-high"), ("admin.users", "Users", "fa-users"), ("admin.products", "Products", "fa-boxes-stacked"), ("admin.categories", "Categories", "fa-layer-group"), ("admin.orders", "Orders", "fa-receipt")] %}
+        <a class="nav-link {% if request.endpoint == ep %}active{% endif %}" href="{{ url_for(ep) }}"><i class="fa-solid {{ icon }} me-2"></i>{{ label }}</a>
+        {% endfor %}
+        <hr class="border-light opacity-25">
+        <a class="nav-link" href="{{ url_for('main.index') }}"><i class="fa-solid fa-store me-2"></i>View store</a>
+      </nav>
+    </aside>
+    <div class="col-lg-10 p-4">
+      {% block admin_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}
